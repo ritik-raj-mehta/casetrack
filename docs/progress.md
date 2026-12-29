@@ -54,3 +54,10 @@
 - Database nonnegative/reserved constraints; serializable last-unit protection; revisions blocked while stock unresolved; damaged returns do not increase usable stock.
 - 18 tests pass; typecheck passes. Real PG tests cover last-unit race, receipt/issue/return retries, negative adjustment rollback, reconciliation and history rewrite rejection.
 - Inventory UI and case controls connected to saved records. Previous cdbb7f1 pushed. Execution/QC/handover next.
+
+## Task 8 — repair, QC/rework and collection (2026-12-29)
+- Approved-scope start/work logs, required issued parts, resolution before QC, checklist QC with new rework cycles, collection/accessory confirmation and terminal history protection.
+- Cancellation releases unissued reservations atomically and blocks unresolved issued parts. Immutable work/QC/handover triggers.
+- Assignment board, technician workbench and QC queue connected to authorised cases.
+- 20 tests pass, strict typecheck passes. Real PG journey covers repair through failed QC/rework/passed QC/collection and rejects premature/terminal writes. Cancellation return/release tested.
+- Browser review passes all requested widths plus inventory/detail. Previous 371026d pushed; outbox next.

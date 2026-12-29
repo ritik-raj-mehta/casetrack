@@ -88,6 +88,7 @@ model RepairCase {
   priority String @default("normal")
   state CaseState @default(submitted)
   version Int @default(0)
+  repairCycle Int @default(1)
   assigneeId String? @db.Uuid
   condition String?
   accessories String?
@@ -106,6 +107,9 @@ model RepairCase {
   estimates EstimateVersion[]
   reservations PartReservation[]
   movements StockMovement[]
+  workLogs RepairWorkLog[]
+  qualityChecks QualityCheck[]
+  handover Handover?
   @@unique([orgId,id])
   @@index([orgId,state,createdAt])
   @@index([orgId,customerId])
@@ -141,6 +145,48 @@ model EstimateLine {
   partId String? @db.Uuid
   estimate EstimateVersion @relation(fields:[orgId,estimateId],references:[orgId,id],onDelete:Restrict)
   part Part? @relation(fields:[orgId,partId],references:[orgId,id],onDelete:Restrict)
+  workLogs RepairWorkLog[]
+  @@unique([orgId,id])
+}
+model RepairWorkLog {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  caseId String @db.Uuid
+  lineId String @db.Uuid
+  authorId String @db.Uuid
+  cycle Int
+  minutes Int
+  kind String
+  note String
+  summary String
+  createdAt DateTime @default(now())
+  repairCase RepairCase @relation(fields:[orgId,caseId],references:[orgId,id],onDelete:Restrict)
+  scopeLine EstimateLine @relation(fields:[orgId,lineId],references:[orgId,id],onDelete:Restrict)
+  @@index([orgId,caseId,cycle])
+}
+model QualityCheck {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  caseId String @db.Uuid
+  checkerId String @db.Uuid
+  cycle Int
+  passed Boolean
+  results Json
+  note String
+  createdAt DateTime @default(now())
+  repairCase RepairCase @relation(fields:[orgId,caseId],references:[orgId,id],onDelete:Restrict)
+}
+model Handover {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  caseId String @unique @db.Uuid
+  actorId String @db.Uuid
+  collectedBy String
+  accessoriesReturned Boolean
+  summary String
+  createdAt DateTime @default(now())
+  repairCase RepairCase @relation(fields:[orgId,caseId],references:[orgId,id],onDelete:Restrict)
+  @@unique([orgId,caseId])
 }
 model Part {
   id String @id @default(uuid()) @db.Uuid
