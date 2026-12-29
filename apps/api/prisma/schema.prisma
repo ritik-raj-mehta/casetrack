@@ -104,6 +104,8 @@ model RepairCase {
   assessments WarrantyAssessment[]
   attachments Attachment[]
   estimates EstimateVersion[]
+  reservations PartReservation[]
+  movements StockMovement[]
   @@unique([orgId,id])
   @@index([orgId,state,createdAt])
   @@index([orgId,customerId])
@@ -125,6 +127,7 @@ model EstimateVersion {
   repairCase RepairCase @relation(fields:[orgId,caseId],references:[orgId,id],onDelete:Restrict)
   lines EstimateLine[]
   decision EstimateDecision?
+  reservations PartReservation[]
   @@unique([orgId,id])
   @@unique([orgId,caseId,version])
 }
@@ -137,6 +140,65 @@ model EstimateLine {
   unitMinor Int
   partId String? @db.Uuid
   estimate EstimateVersion @relation(fields:[orgId,estimateId],references:[orgId,id],onDelete:Restrict)
+  part Part? @relation(fields:[orgId,partId],references:[orgId,id],onDelete:Restrict)
+}
+model Part {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  sku String
+  name String
+  unitMinor Int
+  reorderPoint Int @default(2)
+  onHand Int @default(0)
+  reserved Int @default(0)
+  archivedAt DateTime?
+  lines EstimateLine[]
+  reservations PartReservation[]
+  movements StockMovement[]
+  @@unique([orgId,id])
+  @@unique([orgId,sku])
+}
+model PartReservation {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  caseId String @db.Uuid
+  partId String @db.Uuid
+  estimateId String @db.Uuid
+  quantity Int
+  status String @default("reserved")
+  createdAt DateTime @default(now())
+  repairCase RepairCase @relation(fields:[orgId,caseId],references:[orgId,id],onDelete:Restrict)
+  part Part @relation(fields:[orgId,partId],references:[orgId,id],onDelete:Restrict)
+  estimate EstimateVersion @relation(fields:[orgId,estimateId],references:[orgId,id],onDelete:Restrict)
+  issue PartIssue?
+  @@unique([orgId,id])
+  @@index([orgId,caseId])
+}
+model PartIssue {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  reservationId String @unique @db.Uuid
+  status String @default("issued")
+  issuedAt DateTime @default(now())
+  resolvedAt DateTime?
+  reservation PartReservation @relation(fields:[orgId,reservationId],references:[orgId,id],onDelete:Restrict)
+  @@unique([orgId,reservationId])
+}
+model StockMovement {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  partId String @db.Uuid
+  caseId String? @db.Uuid
+  actorId String @db.Uuid
+  kind String
+  quantity Int
+  onHandDelta Int
+  reservedDelta Int
+  reason String
+  createdAt DateTime @default(now())
+  part Part @relation(fields:[orgId,partId],references:[orgId,id],onDelete:Restrict)
+  repairCase RepairCase? @relation(fields:[orgId,caseId],references:[orgId,id],onDelete:Restrict)
+  @@index([orgId,partId,createdAt])
 }
 model EstimateDecision {
   id String @id @default(uuid()) @db.Uuid

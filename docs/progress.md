@@ -48,3 +48,9 @@
 - Publication pauses for fresh approval. Staff approval forgery and stale versions reject. Request-key retries create one decision. Database history triggers guard published records and evidence layers.
 - 15 tests pass, strict typecheck passes; case detail estimate section included in responsive review. Prisma nested writes inherit tenant keys; removed redundant nested orgId found by integration test.
 - Previous 3fdd17b pushed. Part-linked estimates and stock-backed execution follow next; no payments.
+
+## Task 7 — stock ledger and concurrency (2026-12-29)
+- Tenant-linked parts, approved-scope reservations, separate issues/resolutions, receipts, signed reasoned adjustments, release, low-stock display and immutable ledger.
+- Database nonnegative/reserved constraints; serializable last-unit protection; revisions blocked while stock unresolved; damaged returns do not increase usable stock.
+- 18 tests pass; typecheck passes. Real PG tests cover last-unit race, receipt/issue/return retries, negative adjustment rollback, reconciliation and history rewrite rejection.
+- Inventory UI and case controls connected to saved records. Previous cdbb7f1 pushed. Execution/QC/handover next.
