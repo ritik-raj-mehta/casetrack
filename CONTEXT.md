@@ -11,15 +11,17 @@ Phase 0: workspace and handover. Empty directory inspected; no ancestor AGENTS.m
 Architecture: Next.js interface → same-origin proxy → Express authoritative API → PostgreSQL. Private local uploads; database-backed sessions, audit and outbox. See docs/plan.md.
 
 Completed: repository initialisation, ignore rules, working agreement and initial handover.
-Exact next task: create executable workspace, shared contracts and local PostgreSQL test harness. Architecture/threat model are documented in docs/architecture.md, docs/domain-model.md, docs/permissions.md, docs/repair-state-machine.md and docs/threat-model.md.
+Current phase: foundation complete (this commit). Exact next task: identity, organisation membership, durable session/CSRF/rate-limit controls and real PostgreSQL isolation tests. Architecture/threat model are in docs/architecture.md, docs/domain-model.md, docs/permissions.md, docs/repair-state-machine.md and docs/threat-model.md.
 
 ## Commands and environment
-Install/run/test/build commands pending foundation implementation. No secrets generated. Environment variable names will be listed in docs/environment-variables.md. Migrations: none. Tests: none yet (documentation-only initial task). UI: none yet.
+Commands: npm ci; npm run db:local (keep running); npm run db:migrate; npm run dev; npm run typecheck; npm test; npm run build. Environment variable names only: DATABASE_URL, TEST_DATABASE_URL, SESSION_SECRET, APP_ORIGIN, PORT, NODE_ENV, UPLOAD_DIR, UPLOADS_ENABLED, TRUST_PROXY_HOPS, API_INTERNAL_URL. See docs/environment-variables.md.
+Migrations: 202612290001_foundation applied to local development PostgreSQL 18.7. Portable launcher generates ignored random credentials. Local processes must run outside this session's sandbox process isolation to remain reachable.
+Verified: Prisma generation, strict typecheck, 4 Vitest tests, API bundle and Next production build pass. Browser 390px heading/no-overflow check passed; screenshot .local/foundation-mobile.png visually inspected. npm audit reports zero vulnerabilities after scoped patched overrides and sharp 0.35.6. No business workflow exists yet.
 
 ## Git and blockers
 Branch: main. Relevant commit: this commit (workspace initialisation).
 Remote/repository URL: https://github.com/ritik-raj-mehta/casetrack.git (supplied by user). Task 0 commit 59ed37a pushed successfully. Privacy has not been independently verified. Current task: architecture (this commit).
-PostgreSQL: investigate portable local PostgreSQL before integration implementation.
+PostgreSQL: project-local PostgreSQL 18.7 running on loopback port 55432; separate casetrack_dev/casetrack_test. Wrapper pinned to 18.7.0-beta.19 (wrapper prerelease packaging; stable DB binaries). No hosted database.
 Uncommitted changes: this task's documentation only, staged at commit.
 Hosting: no resources created, no deployment, no free-plan/account verification performed.
 

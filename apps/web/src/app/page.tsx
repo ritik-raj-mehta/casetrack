@@ -1,0 +1,1 @@
+export default function Home(){return <main className="welcome"><p className="eyebrow">CASETRACK / SERVICE OPERATIONS</p><h1>A clear path from intake to collection.</h1><p>Local development workspace. Authentication and persistent repair workflows are being added in focused, tested tasks.</p><span className="demo">Synthetic portfolio demonstration</span></main>;}
