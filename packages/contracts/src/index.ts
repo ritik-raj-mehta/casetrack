@@ -23,3 +23,4 @@ export function warrantyActive(purchase:string,days:number,at:Date) {
 }
 export function overdue(target:string|null,state:string,now:Date) {return !!target && !['closed','cancelled','unrepairable'].includes(state) && new Date(target).getTime()<now.getTime();}
 export function draftConflict(draftVersion:number,serverVersion:number) {return draftVersion!==serverVersion;}
+export function approvalEligible(estimateId:string,currentId:string,expiresAt:Date,now:Date,alreadyDecided:boolean){return estimateId===currentId&&expiresAt.getTime()>now.getTime()&&!alreadyDecided;}

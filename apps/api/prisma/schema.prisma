@@ -103,10 +103,50 @@ model RepairCase {
   inspections Inspection[]
   assessments WarrantyAssessment[]
   attachments Attachment[]
+  estimates EstimateVersion[]
   @@unique([orgId,id])
   @@index([orgId,state,createdAt])
   @@index([orgId,customerId])
   @@index([orgId,assigneeId])
+}
+model EstimateVersion {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  caseId String @db.Uuid
+  version Int
+  currency String
+  subtotalMinor Int
+  discountMinor Int
+  coverageMinor Int
+  totalMinor Int
+  expiresAt DateTime
+  publishedAt DateTime @default(now())
+  publisherId String @db.Uuid
+  repairCase RepairCase @relation(fields:[orgId,caseId],references:[orgId,id],onDelete:Restrict)
+  lines EstimateLine[]
+  decision EstimateDecision?
+  @@unique([orgId,id])
+  @@unique([orgId,caseId,version])
+}
+model EstimateLine {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  estimateId String @db.Uuid
+  description String
+  quantity Int
+  unitMinor Int
+  partId String? @db.Uuid
+  estimate EstimateVersion @relation(fields:[orgId,estimateId],references:[orgId,id],onDelete:Restrict)
+}
+model EstimateDecision {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  estimateId String @unique @db.Uuid
+  customerId String @db.Uuid
+  accepted Boolean
+  createdAt DateTime @default(now())
+  estimate EstimateVersion @relation(fields:[orgId,estimateId],references:[orgId,id],onDelete:Restrict)
+  @@unique([orgId,estimateId])
 }
 model InspectionTemplateVersion {
   id String @id @default(uuid()) @db.Uuid

@@ -42,3 +42,9 @@
 - 13 tests pass: image format/dimension rejection, stripping, private access denial, internal note projection and warranty boundary/exception. Strict typecheck and five-width UI review pass.
 - Fixed hidden-directory sendFile handling; test-only rate limits reset between isolated runs. PG driver emits a deprecation warning during transaction batching (no test failure).
 - Previous c2e9d9e pushed; estimates next. Browser-storage drafts and QR scanning remain later tasks.
+
+## Task 6 — immutable estimates (2026-12-29)
+- Server-calculated integer totals, explicit currency, immutable versions/lines, exact latest unexpired customer decisions and preserved history.
+- Publication pauses for fresh approval. Staff approval forgery and stale versions reject. Request-key retries create one decision. Database history triggers guard published records and evidence layers.
+- 15 tests pass, strict typecheck passes; case detail estimate section included in responsive review. Prisma nested writes inherit tenant keys; removed redundant nested orgId found by integration test.
+- Previous 3fdd17b pushed. Part-linked estimates and stock-backed execution follow next; no payments.
