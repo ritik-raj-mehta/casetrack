@@ -10,4 +10,51 @@ model Organisation {
   currency String @default("INR")
   timezone String @default("Asia/Kolkata")
   createdAt DateTime @default(now())
+  slug String @unique
+  memberships Membership[]
+}
+enum Role {
+  customer
+  receptionist
+  technician
+  inventory_manager
+  service_manager
+  owner
+  auditor
+  platform_operator
+}
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  email String @unique
+  name String
+  passwordHash String
+  sessionVersion Int @default(1)
+  createdAt DateTime @default(now())
+  memberships Membership[]
+}
+model Membership {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  userId String @db.Uuid
+  role Role
+  active Boolean @default(true)
+  organisation Organisation @relation(fields:[orgId],references:[id],onDelete:Restrict)
+  user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+  @@unique([orgId,userId])
+  @@unique([orgId,id])
+}
+model RateLimit {
+  key String @id
+  count Int
+  expiresAt DateTime
+}
+model AuditEntry {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  actorId String @db.Uuid
+  action String
+  targetId String
+  metadata Json
+  createdAt DateTime @default(now())
+  @@index([orgId,createdAt])
 }

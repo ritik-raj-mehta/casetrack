@@ -1,10 +1,19 @@
 import express from 'express';
 import helmet from 'helmet';
 import { randomUUID } from 'node:crypto';
+import {env} from './config/env.js';
+import {sessions,csrf,rateLimit} from './modules/identity/session.js';
+import {identity,staff} from './modules/identity/routes.js';
+import {errorHandler,HttpError} from './lib/errors.js';
 export function createApp() {
   const app=express(); app.disable('x-powered-by');
   app.use(helmet()); app.use(express.json({limit:'128kb'}));
   app.use((_req,res,next)=>{res.setHeader('X-Request-Id',randomUUID());res.setHeader('Cache-Control','no-store');next();});
   app.get('/api/health',(_req,res)=>res.json({status:'ok',service:'casetrack'}));
+  app.set('trust proxy',env.TRUST_PROXY_HOPS);
+  app.use('/api',sessions,csrf,rateLimit('api',1000));
+  app.use('/api/auth',identity);app.use('/api/staff',staff);
+  app.use((_req,_res,next)=>next(new HttpError(404,'Route not found')));
+  app.use(errorHandler);
   return app;
 }

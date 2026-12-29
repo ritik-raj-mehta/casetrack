@@ -21,3 +21,10 @@
 - Created ignore rules before secrets, context, working agreement and plan.
 - Checks: documentation and ignore diff reviewed; no runtime tests applicable.
 - User supplied https://github.com/ritik-raj-mehta/casetrack.git; connected origin and verified no remote branches. Privacy not independently verified. Initial push follows commit.
+
+## Task 3 — identity (2026-12-29)
+- Argon2id accounts; opaque PG sessions with login rotation, 8h expiry, logout/revoke; host-only HttpOnly/SameSite cookies; production Secure requirement.
+- Session-derived membership checked on every operation, exact-origin CSRF, PG rate limiter, request IDs/safe errors, owner/recent-auth staff controls and final-owner lock.
+- Migration applied dev/test. Synthetic seed creates local accounts with ignored random credentials. No email recovery/invitation service configured.
+- Checks: strict typecheck/full build pass; 7 tests pass (3 real PG identity regressions), browser login via Next proxy passes at 390px without overflow. Restart after Prisma regeneration required.
+- UI login uses RHF/Zod and TanStack Query. No business features claimed yet. Previous commit cab5fb7 pushed.
