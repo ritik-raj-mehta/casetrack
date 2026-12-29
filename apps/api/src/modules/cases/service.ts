@@ -19,7 +19,8 @@ export async function recheck(tx:Prisma.TransactionClient,ctx:Context,roles:Role
   if(!actor?.active||actor.role!==ctx.role||!roles.includes(actor.role))throw new HttpError(403,'Permission changed. Sign in again.');
 }
 export async function event(tx:Prisma.TransactionClient,ctx:Context,id:string,kind:string,publicText:string,internalText?:string){
-  await tx.caseEvent.create({data:{orgId:ctx.orgId,caseId:id,kind,publicText,internalText}});await audit(tx,ctx,kind,id);
+  const record=await tx.caseEvent.create({data:{orgId:ctx.orgId,caseId:id,kind,publicText,internalText}});await audit(tx,ctx,kind,id);
+  const c=await tx.repairCase.findUniqueOrThrow({where:{id}});await tx.outboxJob.create({data:{orgId:ctx.orgId,caseId:id,customerId:c.customerId,sourceKey:record.id,message:publicText}});
 }
 export type MutationInput={version:number;key:string};
 export async function mutate(ctx:Context,id:string,input:MutationInput,action:string,roles:Role[],fn:(tx:Prisma.TransactionClient,c:RepairCase)=>Promise<void>){

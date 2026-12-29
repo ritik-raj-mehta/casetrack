@@ -61,3 +61,9 @@
 - Assignment board, technician workbench and QC queue connected to authorised cases.
 - 20 tests pass, strict typecheck passes. Real PG journey covers repair through failed QC/rework/passed QC/collection and rejects premature/terminal writes. Cancellation return/release tested.
 - Browser review passes all requested widths plus inventory/detail. Previous 371026d pushed; outbox next.
+
+## Task 9 — durable in-app notifications (2026-12-29)
+- Atomic event/audit/outbox; PostgreSQL SKIP LOCKED/token leases, expired-lease recovery, five attempts/backoff, safe failure diagnostics and unique notification source.
+- Customer/tenant-recipient scoped notification read/list; manager job diagnostics. Native process timer only, no exact-time delivery or email promise.
+- 23 tests pass including rollback consistency, delivery replay/lease recovery and bounded failure under controlled time. Mobile notification UI passes no-overflow; fixed duplicated page content in breadcrumb and refactored shell routing for reviewability.
+- Previous e8da42e pushed. Offline drafts next.

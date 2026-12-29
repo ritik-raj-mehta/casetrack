@@ -1,0 +1,16 @@
+import {beforeAll,afterAll,describe,it,expect} from 'vitest';
+import {randomUUID} from 'node:crypto';
+import argon2 from 'argon2';
+import {db} from '../apps/api/src/lib/db';
+import {event} from '../apps/api/src/modules/cases/service';
+import {processOutbox} from '../apps/api/src/jobs/outbox';
+import type {Context} from '../apps/api/src/modules/identity/session';
+const suite=process.env.RUN_DB_TESTS==='true'?describe:describe.skip;
+suite('durable outbox',()=>{
+ let ctx:Context;let caseId:string;
+ beforeAll(async()=>{const slug=`jobs-${randomUUID().slice(0,8)}`;const org=await db.organisation.create({data:{name:'Jobs test',slug}});const user=await db.user.create({data:{email:`${slug}@test.invalid`,name:'Synthetic',passwordHash:await argon2.hash('Synthetic-test-passphrase-83')}});await db.membership.create({data:{orgId:org.id,userId:user.id,role:'customer'}});const asset=await db.asset.create({data:{orgId:org.id,customerId:user.id,brand:'Test',model:'Device',serial:randomUUID(),category:'Device',purchasedAt:new Date('2026-01-01')}});caseId=(await db.repairCase.create({data:{orgId:org.id,customerId:user.id,assetId:asset.id,reference:randomUUID(),problem:'Synthetic',consent:true}})).id;ctx={orgId:org.id,userId:user.id,role:'customer',name:user.name,email:user.email,authenticatedAt:Date.now()};});
+ afterAll(async()=>{await db.$disconnect();});
+ it('rolls source events, audit and outbox back together',async()=>{await expect(db.$transaction(async tx=>{await event(tx,ctx,caseId,'test.rollback','Never delivered');throw new Error('Forced rollback');})).rejects.toThrow();expect(await db.caseEvent.count({where:{orgId:ctx.orgId}})).toBe(0);expect(await db.auditEntry.count({where:{orgId:ctx.orgId}})).toBe(0);expect(await db.outboxJob.count({where:{orgId:ctx.orgId}})).toBe(0);});
+ it('delivers once and recovers an expired post-delivery lease without duplication',async()=>{await db.$transaction(tx=>event(tx,ctx,caseId,'test.once','Customer-safe message','Restricted notes'));const job=await db.outboxJob.findFirstOrThrow({where:{orgId:ctx.orgId}});const now=new Date(Date.now()+1000);expect(await processOutbox({orgId:ctx.orgId,now})).toBe(1);expect(await db.notification.count({where:{orgId:ctx.orgId}})).toBe(1);await db.outboxJob.update({where:{id:job.id},data:{status:'processing',leaseToken:randomUUID(),leaseExpiresAt:new Date(now.getTime()-1)}});expect(await processOutbox({orgId:ctx.orgId,now})).toBe(1);expect(await db.notification.count({where:{orgId:ctx.orgId}})).toBe(1);expect((await db.notification.findFirstOrThrow({where:{orgId:ctx.orgId}})).message).not.toContain('Restricted');});
+ it('bounds failures with controlled time and retains safe diagnostics',async()=>{await db.$transaction(tx=>event(tx,ctx,caseId,'test.fail','Retry message'));const base=Date.now()+1000;for(let attempt=0;attempt<5;attempt++)expect(await processOutbox({orgId:ctx.orgId,now:new Date(base+attempt*60000),beforeDeliver:async()=>{throw new Error('Sensitive provider failure text');}})).toBe(1);const job=await db.outboxJob.findFirstOrThrow({where:{orgId:ctx.orgId,status:'failed'}});expect(job.attempts).toBe(5);expect(job.lastError).toBe('delivery_failed');expect(await processOutbox({orgId:ctx.orgId,now:new Date(base+3600000)})).toBe(0);expect(await db.notification.count({where:{orgId:ctx.orgId}})).toBe(1);});
+});

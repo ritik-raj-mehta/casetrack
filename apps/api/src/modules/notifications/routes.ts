@@ -1,0 +1,10 @@
+import {Router} from 'express';
+import {z} from 'zod';
+import {db} from '../../lib/db.js';
+import {authenticate,allow,context} from '../identity/session.js';
+import {managers} from '../cases/service.js';
+import {HttpError} from '../../lib/errors.js';
+export const notifications=Router();notifications.use(authenticate);
+notifications.get('/notifications',async(req,res)=>{const ctx=context(req);res.json(await db.notification.findMany({where:{orgId:ctx.orgId,userId:ctx.userId},orderBy:{createdAt:'desc'},take:100,select:{id:true,caseId:true,message:true,readAt:true,createdAt:true}}));});
+notifications.post('/notifications/:id/read',async(req,res)=>{const ctx=context(req);const result=await db.notification.updateMany({where:{id:z.string().uuid().parse(req.params.id),orgId:ctx.orgId,userId:ctx.userId},data:{readAt:new Date()}});if(!result.count)throw new HttpError(404,'Notification not found');res.json({ok:true});});
+notifications.get('/jobs',allow(...managers),async(req,res)=>res.json(await db.outboxJob.findMany({where:{orgId:context(req).orgId,status:{in:['pending','processing','failed']}},orderBy:{createdAt:'desc'},take:100,select:{id:true,status:true,attempts:true,availableAt:true,leaseExpiresAt:true,lastError:true,caseId:true}})));

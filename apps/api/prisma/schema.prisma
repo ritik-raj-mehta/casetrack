@@ -43,6 +43,7 @@ model Membership {
   assets Asset[] @relation("AssetCustomer")
   cases RepairCase[] @relation("CaseCustomer")
   assigned RepairCase[] @relation("CaseTechnician")
+  notifications Notification[]
   @@unique([orgId,userId])
   @@unique([orgId,id])
 }
@@ -110,6 +111,8 @@ model RepairCase {
   workLogs RepairWorkLog[]
   qualityChecks QualityCheck[]
   handover Handover?
+  jobs OutboxJob[]
+  notifications Notification[]
   @@unique([orgId,id])
   @@index([orgId,state,createdAt])
   @@index([orgId,customerId])
@@ -343,7 +346,42 @@ model CaseEvent {
   internalText String?
   createdAt DateTime @default(now())
   repairCase RepairCase @relation(fields:[orgId,caseId],references:[orgId,id],onDelete:Restrict)
+  job OutboxJob?
+  @@unique([orgId,id])
   @@index([orgId,caseId,createdAt])
+}
+model OutboxJob {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  caseId String @db.Uuid
+  customerId String @db.Uuid
+  sourceKey String @unique @db.Uuid
+  message String
+  status String @default("pending")
+  attempts Int @default(0)
+  availableAt DateTime @default(now())
+  leaseExpiresAt DateTime?
+  leaseToken String? @db.Uuid
+  lastError String?
+  createdAt DateTime @default(now())
+  event CaseEvent @relation(fields:[orgId,sourceKey],references:[orgId,id],onDelete:Restrict)
+  repairCase RepairCase @relation(fields:[orgId,caseId],references:[orgId,id],onDelete:Restrict)
+  @@unique([orgId,sourceKey])
+  @@index([status,availableAt,leaseExpiresAt])
+}
+model Notification {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  caseId String @db.Uuid
+  userId String @db.Uuid
+  sourceKey String @db.Uuid
+  message String
+  readAt DateTime?
+  createdAt DateTime @default(now())
+  member Membership @relation(fields:[orgId,userId],references:[orgId,userId],onDelete:Restrict)
+  repairCase RepairCase @relation(fields:[orgId,caseId],references:[orgId,id],onDelete:Restrict)
+  @@unique([orgId,sourceKey])
+  @@index([orgId,userId,createdAt])
 }
 model Assignment {
   id String @id @default(uuid()) @db.Uuid
