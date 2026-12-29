@@ -17,7 +17,7 @@ export const csrf:RequestHandler=(req,res,next)=>{
   if(!req.session.csrf)req.session.csrf=randomBytes(32).toString('hex');
   if(['GET','HEAD','OPTIONS'].includes(req.method)){next();return;}
   const value=req.get('X-CSRF-Token')??'';const expected=req.session.csrf;
-  if(req.get('Origin')!==env.APP_ORIGIN || value.length!==expected.length || !timingSafeEqual(Buffer.from(value),Buffer.from(expected))) {next(new HttpError(403,'Invalid origin or CSRF token'));return;}
+  if(req.get('Origin')!==env.APP_ORIGIN || !/^[a-f0-9]{64}$/.test(value) || value.length!==expected.length || !timingSafeEqual(Buffer.from(value),Buffer.from(expected))) {next(new HttpError(403,'Invalid origin or CSRF token'));return;}
   next();
 };
 export const authenticate:RequestHandler=async(req,_res,next)=>{

@@ -35,3 +35,10 @@
 - 10 tests pass including concurrent intake (one success, one conflict, exactly one audit/event). Typecheck and API bundle pass.
 - Browser screenshots reviewed desktop/mobile; all five requested widths pass page-overflow check. Fixed a visually hidden table header causing overflow; mobile now shows product and status together.
 - Previous identity commit 719ab9d pushed. Inspection/warranty/private evidence are next.
+
+## Task 5 — inspection, warranty, evidence (2026-12-29)
+- Added immutable inspection/template and warranty-policy/assessment records, checklist matching, safe summaries and reasoned manual exceptions.
+- Private JPEG/PNG/WebP decode, 5 MB/16 MP/8000px limits, WebP re-encode/metadata stripping; authorise every byte request; separate versioned normalised SVG annotation layers, keyboard coordinate entry. Opaque authenticated case QR.
+- 13 tests pass: image format/dimension rejection, stripping, private access denial, internal note projection and warranty boundary/exception. Strict typecheck and five-width UI review pass.
+- Fixed hidden-directory sendFile handling; test-only rate limits reset between isolated runs. PG driver emits a deprecation warning during transaction batching (no test failure).
+- Previous c2e9d9e pushed; estimates next. Browser-storage drafts and QR scanning remain later tasks.

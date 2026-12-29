@@ -7,3 +7,8 @@ export async function api<T=unknown>(path:string,body?:unknown,method?:string):P
   const data=await response.json();if(!response.ok)throw new ApiError(data.error??'Request failed',response.status);
   if(data.csrf)csrf=data.csrf;return data as T;
 }
+export async function apiForm(path:string,body:FormData){
+ if(!csrf)await api('/auth/session');
+ const response=await fetch(`/api${path}`,{method:'POST',headers:{'X-CSRF-Token':csrf},credentials:'same-origin',body});
+ const data=await response.json();if(!response.ok)throw new ApiError(data.error??'Upload failed',response.status);return data;
+}

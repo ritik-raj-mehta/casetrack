@@ -100,10 +100,91 @@ model RepairCase {
   asset Asset @relation(fields:[orgId,assetId],references:[orgId,id],onDelete:Restrict)
   events CaseEvent[]
   assignments Assignment[]
+  inspections Inspection[]
+  assessments WarrantyAssessment[]
+  attachments Attachment[]
   @@unique([orgId,id])
   @@index([orgId,state,createdAt])
   @@index([orgId,customerId])
   @@index([orgId,assigneeId])
+}
+model InspectionTemplateVersion {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  name String
+  version Int
+  checklist Json
+  createdAt DateTime @default(now())
+  inspections Inspection[]
+  @@unique([orgId,id])
+  @@unique([orgId,name,version])
+}
+model Inspection {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  caseId String @db.Uuid
+  templateId String @db.Uuid
+  authorId String @db.Uuid
+  version Int
+  results Json
+  internalNotes String
+  summary String
+  createdAt DateTime @default(now())
+  repairCase RepairCase @relation(fields:[orgId,caseId],references:[orgId,id],onDelete:Restrict)
+  template InspectionTemplateVersion @relation(fields:[orgId,templateId],references:[orgId,id],onDelete:Restrict)
+  @@unique([orgId,caseId,version])
+}
+model WarrantyPolicyVersion {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  name String
+  version Int
+  coverageDays Int
+  terms String
+  createdAt DateTime @default(now())
+  assessments WarrantyAssessment[]
+  @@unique([orgId,id])
+  @@unique([orgId,name,version])
+}
+model WarrantyAssessment {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  caseId String @db.Uuid
+  policyId String @db.Uuid
+  reviewerId String @db.Uuid
+  decision String
+  reason String
+  exceptionReason String?
+  startsAt DateTime
+  endsAt DateTime
+  createdAt DateTime @default(now())
+  repairCase RepairCase @relation(fields:[orgId,caseId],references:[orgId,id],onDelete:Restrict)
+  policy WarrantyPolicyVersion @relation(fields:[orgId,policyId],references:[orgId,id],onDelete:Restrict)
+  @@index([orgId,caseId,createdAt])
+}
+model Attachment {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  caseId String @db.Uuid
+  authorId String @db.Uuid
+  purpose String
+  filename String
+  width Int
+  height Int
+  size Int
+  createdAt DateTime @default(now())
+  repairCase RepairCase @relation(fields:[orgId,caseId],references:[orgId,id],onDelete:Restrict)
+  annotations Annotation[]
+  @@unique([orgId,id])
+}
+model Annotation {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  attachmentId String @db.Uuid
+  authorId String @db.Uuid
+  layer Json
+  createdAt DateTime @default(now())
+  attachment Attachment @relation(fields:[orgId,attachmentId],references:[orgId,id],onDelete:Restrict)
 }
 model CaseEvent {
   id String @id @default(uuid()) @db.Uuid
