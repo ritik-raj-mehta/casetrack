@@ -19,5 +19,12 @@ for(const role of roles.filter(r=>r!=='platform_operator')){
 const remote=await db.user.upsert({where:{email:'owner@harbour.casetrack.test'},update:{},create:{email:'owner@harbour.casetrack.test',name:'Harbour Owner',passwordHash:hash}});
 await db.membership.upsert({where:{orgId_userId:{orgId:other.id,userId:remote.id}},update:{},create:{orgId:other.id,userId:remote.id,role:'owner'}});
 writeFileSync(file,JSON.stringify({organisation:'northstar',...credentials,emails:roles.filter(r=>r!=='platform_operator').map(r=>`${r}@demo.casetrack.test`)},null,2),{mode:0o600});
-console.log('Synthetic organisations and accounts ready. Local credentials are in ignored .local/demo-accounts.json; they are not printed.');
+const customer=await db.user.findUniqueOrThrow({where:{email:'customer@demo.casetrack.test'}});
+const products=[['Apple','MacBook Air M2','Laptop','NS-MBA-2084','Battery drains quickly and the product gets warm during charging.'],['Samsung','Galaxy S24','Phone','NS-S24-1192','Display flickers intermittently at low brightness.'],['Sony','WH-1000XM5','Headphones','NS-XM5-0376','Left speaker has no audio over Bluetooth.'],['Dell','UltraSharp U2723QE','Monitor','NS-DELL-4518','USB-C input is not detected.'],['Canon','EOS R50','Camera','NS-R50-6201','Camera powers off when recording video.'],['Apple','iPad Air','Tablet','NS-IPA-9032','Touch input is not responding near the edge.']];
+for(const [index,p] of products.entries()){
+ const asset=await db.asset.upsert({where:{orgId_serial:{orgId:org.id,serial:p[3]}},update:{},create:{orgId:org.id,customerId:customer.id,brand:p[0],model:p[1],category:p[2],serial:p[3],purchasedAt:new Date('2026-04-18')}});
+ const reference=`CT-DEMO-${String(index+1).padStart(3,'0')}`;
+ if(!await db.repairCase.findUnique({where:{reference}}))await db.repairCase.create({data:{orgId:org.id,customerId:customer.id,assetId:asset.id,reference,problem:p[4],consent:true,priority:index===1?'urgent':'normal',targetAt:new Date(Date.now()+5*86400000),createdAt:new Date(Date.now()-index*86400000),events:{create:{kind:'case.submitted',publicText:'Repair request submitted.'}}}});
+}
+console.log('Synthetic accounts, products and repair requests ready. Local credentials are in ignored .local/demo-accounts.json; they are not printed.');
 await db.$disconnect();

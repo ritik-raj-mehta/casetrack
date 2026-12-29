@@ -28,3 +28,10 @@
 - Migration applied dev/test. Synthetic seed creates local accounts with ignored random credentials. No email recovery/invitation service configured.
 - Checks: strict typecheck/full build pass; 7 tests pass (3 real PG identity regressions), browser login via Next proxy passes at 390px without overflow. Restart after Prisma regeneration required.
 - UI login uses RHF/Zod and TanStack Query. No business features claimed yet. Previous commit cab5fb7 pushed.
+
+## Task 4 — assets, requests and intake (2026-12-29)
+- Tenant-scoped composite asset/case relationships; product ownership; request retry deduplication; bounded search/filter/pagination; reception intake, assignment history, safe timeline and printable receipt.
+- Serializable/versioned case command helper, transactional audit/event and permission recheck. Customer, tenant and assignment substitutions deny access.
+- 10 tests pass including concurrent intake (one success, one conflict, exactly one audit/event). Typecheck and API bundle pass.
+- Browser screenshots reviewed desktop/mobile; all five requested widths pass page-overflow check. Fixed a visually hidden table header causing overflow; mobile now shows product and status together.
+- Previous identity commit 719ab9d pushed. Inspection/warranty/private evidence are next.

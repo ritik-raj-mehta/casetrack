@@ -11,7 +11,7 @@ Phase 0: workspace and handover. Empty directory inspected; no ancestor AGENTS.m
 Architecture: Next.js interface → same-origin proxy → Express authoritative API → PostgreSQL. Private local uploads; database-backed sessions, audit and outbox. See docs/plan.md.
 
 Completed: repository initialisation, ignore rules, working agreement and initial handover.
-Current phase: identity complete (this commit). Exact next task: assets, ownership, repair requests, reception intake, assignment, safe timelines and isolation tests. Architecture/threat model are in docs/architecture.md, docs/domain-model.md, docs/permissions.md, docs/repair-state-machine.md and docs/threat-model.md.
+Current phase: assets/intake complete (this commit). Exact next task: versioned inspections, warranty assessments and private raster evidence/annotation support. Architecture/threat model are in docs/architecture.md, docs/domain-model.md, docs/permissions.md, docs/repair-state-machine.md and docs/threat-model.md.
 
 ## Commands and environment
 Commands: npm ci; npm run db:local (keep running); npm run db:migrate; npm run dev; npm run typecheck; npm test; npm run build. Environment variable names only: DATABASE_URL, TEST_DATABASE_URL, SESSION_SECRET, APP_ORIGIN, PORT, NODE_ENV, UPLOAD_DIR, UPLOADS_ENABLED, TRUST_PROXY_HOPS, API_INTERNAL_URL. See docs/environment-variables.md.
@@ -28,3 +28,4 @@ Hosting: no resources created, no deployment, no free-plan/account verification 
 See docs/progress.md for evidence, docs/plan.md for remaining work.
 
 Identity evidence: migration 202612290002_identity applied to dev/test. Seven tests passed including 3 PostgreSQL identity regressions; typecheck and full build passed. Browser login/proxy cookies/no overflow at 390px passed after restarting API to load generated Prisma. Seed credentials live only in ignored .local/demo-accounts.json. Foundation cab5fb7 pushed. Recent auth required for staff changes; self-registration is customer-only; recovery delivery disabled.
+Task 4 evidence: migration 202612290003_cases applied dev/test; 10 tests pass including cross-tenant/customer/assignment denial and concurrent intake atomicity. Strict typecheck/API bundle pass. UI register/detail visually reviewed; overflow checks passed 360/390/768/1024/1440px. Previous identity commit 719ab9d pushed. Six synthetic seed requests, no invented metrics. QR support remains to implement.

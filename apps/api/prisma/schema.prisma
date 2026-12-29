@@ -40,8 +40,99 @@ model Membership {
   active Boolean @default(true)
   organisation Organisation @relation(fields:[orgId],references:[id],onDelete:Restrict)
   user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+  assets Asset[] @relation("AssetCustomer")
+  cases RepairCase[] @relation("CaseCustomer")
+  assigned RepairCase[] @relation("CaseTechnician")
   @@unique([orgId,userId])
   @@unique([orgId,id])
+}
+enum CaseState {
+  submitted
+  awaiting_intake
+  received
+  under_inspection
+  awaiting_warranty_review
+  awaiting_estimate_approval
+  awaiting_parts
+  in_repair
+  quality_check
+  ready_for_collection
+  closed
+  cancelled
+  unrepairable
+}
+model Asset {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  customerId String @db.Uuid
+  brand String
+  model String
+  category String
+  serial String
+  purchasedAt DateTime @db.Date
+  archivedAt DateTime?
+  createdAt DateTime @default(now())
+  customer Membership @relation("AssetCustomer",fields:[orgId,customerId],references:[orgId,userId],onDelete:Restrict)
+  cases RepairCase[]
+  @@unique([orgId,id])
+  @@unique([orgId,serial])
+}
+model RepairCase {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  customerId String @db.Uuid
+  assetId String @db.Uuid
+  reference String @unique
+  problem String
+  consent Boolean
+  priority String @default("normal")
+  state CaseState @default(submitted)
+  version Int @default(0)
+  assigneeId String? @db.Uuid
+  condition String?
+  accessories String?
+  targetAt DateTime?
+  archivedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  customer Membership @relation("CaseCustomer",fields:[orgId,customerId],references:[orgId,userId],onDelete:Restrict)
+  assignee Membership? @relation("CaseTechnician",fields:[orgId,assigneeId],references:[orgId,userId],onDelete:Restrict)
+  asset Asset @relation(fields:[orgId,assetId],references:[orgId,id],onDelete:Restrict)
+  events CaseEvent[]
+  assignments Assignment[]
+  @@unique([orgId,id])
+  @@index([orgId,state,createdAt])
+  @@index([orgId,customerId])
+  @@index([orgId,assigneeId])
+}
+model CaseEvent {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  caseId String @db.Uuid
+  kind String
+  publicText String
+  internalText String?
+  createdAt DateTime @default(now())
+  repairCase RepairCase @relation(fields:[orgId,caseId],references:[orgId,id],onDelete:Restrict)
+  @@index([orgId,caseId,createdAt])
+}
+model Assignment {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  caseId String @db.Uuid
+  technicianId String @db.Uuid
+  actorId String @db.Uuid
+  createdAt DateTime @default(now())
+  repairCase RepairCase @relation(fields:[orgId,caseId],references:[orgId,id],onDelete:Restrict)
+}
+model Command {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  key String @db.Uuid
+  fingerprint String
+  result Json
+  createdAt DateTime @default(now())
+  @@unique([orgId,key])
 }
 model RateLimit {
   key String @id

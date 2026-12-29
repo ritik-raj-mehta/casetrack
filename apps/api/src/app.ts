@@ -5,6 +5,7 @@ import {env} from './config/env.js';
 import {sessions,csrf,rateLimit} from './modules/identity/session.js';
 import {identity,staff} from './modules/identity/routes.js';
 import {errorHandler,HttpError} from './lib/errors.js';
+import {records} from './modules/cases/routes.js';
 export function createApp() {
   const app=express(); app.disable('x-powered-by');
   app.use(helmet()); app.use(express.json({limit:'128kb'}));
@@ -13,6 +14,7 @@ export function createApp() {
   app.set('trust proxy',env.TRUST_PROXY_HOPS);
   app.use('/api',sessions,csrf,rateLimit('api',1000));
   app.use('/api/auth',identity);app.use('/api/staff',staff);
+  app.use('/api',records);
   app.use((_req,_res,next)=>next(new HttpError(404,'Route not found')));
   app.use(errorHandler);
   return app;
