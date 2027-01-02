@@ -86,3 +86,10 @@
 - CSV uses the same authorised filters and neutralises formula prefixes. Auditor explorer is tenant-scoped, paginated and excludes credential/private-evidence content.
 - Five focused tests passed (timezone boundaries/defaults, timing, formula protection, export/role/tenant restrictions). Production build and full Playwright journey including manager reports and auditor history passed; screenshots reviewed.
 - Previous dc04061 committed/pushed offline drafts. Staff/settings/profile/version UI and QR scanning remain next.
+
+## Task 11b — customer and organisation administration (2027-01-02)
+- Added private versioned contact preferences, notification opt-out, customer registration/join UI, owner staff/settings screens, closed registration, currency locks and immutable policy/template publication controls.
+- Saved inspection drafts retain their original selectable template version. Platform operators receive audited metadata/failed-job retry controls, with no case/file permission.
+- Migration 202701020009_administration applied locally to dev/test. Ten focused administration/outbox/identity tests passed; strict typecheck and production build passed.
+- Extended Playwright journey passed staff/settings and customer registration in addition to the complete repair/offline/report/audit journey. Settings screenshot reviewed.
+- Previous c7e985a pushed. QR/history/receipt and final security/recovery/performance/handover remain.

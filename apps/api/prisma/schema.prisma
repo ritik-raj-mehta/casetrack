@@ -9,6 +9,8 @@ model Organisation {
   name String
   currency String @default("INR")
   timezone String @default("Asia/Kolkata")
+  version Int @default(0)
+  registrationOpen Boolean @default(true)
   createdAt DateTime @default(now())
   slug String @unique
   memberships Membership[]
@@ -44,8 +46,20 @@ model Membership {
   cases RepairCase[] @relation("CaseCustomer")
   assigned RepairCase[] @relation("CaseTechnician")
   notifications Notification[]
+  profile CustomerProfile?
   @@unique([orgId,userId])
   @@unique([orgId,id])
+}
+model CustomerProfile {
+  id String @id @default(uuid()) @db.Uuid
+  orgId String @db.Uuid
+  userId String @db.Uuid
+  phone String?
+  contactPreference String @default("in_app")
+  version Int @default(0)
+  updatedAt DateTime @updatedAt
+  member Membership @relation(fields:[orgId,userId],references:[orgId,userId],onDelete:Restrict)
+  @@unique([orgId,userId])
 }
 enum CaseState {
   submitted

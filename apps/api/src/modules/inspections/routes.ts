@@ -8,6 +8,7 @@ import {scopedCase,mutate,event,technical,managers,requireState} from '../cases/
 export const inspections=Router();inspections.use(authenticate);
 const id=z.string().uuid();
 inspections.get('/inspection-templates',allow(...technical),async(req,res)=>res.json(await db.inspectionTemplateVersion.findMany({where:{orgId:context(req).orgId},orderBy:{version:'desc'},take:50})));
+inspections.get('/inspection-templates/:id',allow(...technical),async(req,res)=>{const template=await db.inspectionTemplateVersion.findFirst({where:{id:id.parse(req.params.id),orgId:context(req).orgId}});if(!template)throw new HttpError(404,'Template not found');res.json(template);});
 inspections.get('/warranty-policies',async(req,res)=>res.json(await db.warrantyPolicyVersion.findMany({where:{orgId:context(req).orgId},orderBy:{version:'desc'},take:50})));
 inspections.get('/cases/:id/inspections',async(req,res)=>{const ctx=context(req);const caseId=id.parse(req.params.id);await scopedCase(db,ctx,caseId);res.json(await db.inspection.findMany({where:{orgId:ctx.orgId,caseId},orderBy:{version:'desc'},take:50,select:{id:true,version:true,summary:true,createdAt:true,...(ctx.role==='customer'?{}:{templateId:true,internalNotes:true,results:true})}}));});
 inspections.post('/cases/:id/inspections',allow(...technical),async(req,res)=>{

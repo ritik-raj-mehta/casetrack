@@ -21,6 +21,9 @@ await db.membership.upsert({where:{orgId_userId:{orgId:other.id,userId:remote.id
 writeFileSync(file,JSON.stringify({organisation:'northstar',...credentials,emails:roles.filter(r=>r!=='platform_operator').map(r=>`${r}@demo.casetrack.test`)},null,2),{mode:0o600});
 const customer=await db.user.findUniqueOrThrow({where:{email:'customer@demo.casetrack.test'}});
 const seedOwner=await db.user.findUniqueOrThrow({where:{email:'owner@demo.casetrack.test'}});
+const operations=await db.organisation.upsert({where:{slug:'platform-ops'},update:{registrationOpen:false},create:{slug:'platform-ops',name:'CaseTrack Platform Operations',registrationOpen:false}});
+const operator=await db.user.upsert({where:{email:'platform_operator@demo.casetrack.test'},update:{},create:{email:'platform_operator@demo.casetrack.test',name:'Platform Operator',passwordHash:hash}});
+await db.membership.upsert({where:{orgId_userId:{orgId:operations.id,userId:operator.id}},update:{},create:{orgId:operations.id,userId:operator.id,role:'platform_operator'}});
 for(const [sku,name,unitMinor,quantity] of [['BAT-054','Laptop battery module',480000,4],['DSP-021','OLED display assembly',920000,2],['USB-011','USB-C connector',65000,0]] as const){
  if(!await db.part.findUnique({where:{orgId_sku:{orgId:org.id,sku}}}))await db.$transaction(async tx=>{const part=await tx.part.create({data:{orgId:org.id,sku,name,unitMinor,onHand:quantity,reorderPoint:2}});await tx.stockMovement.create({data:{orgId:org.id,partId:part.id,actorId:seedOwner.id,kind:'receive',quantity,onHandDelta:quantity,reservedDelta:0,reason:'Synthetic opening receipt'}});});
 }

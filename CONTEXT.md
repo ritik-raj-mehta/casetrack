@@ -17,7 +17,7 @@ UI: responsive case list/detail, products/request/intake, assignment board, tech
 ## Current phase and exact next task
 Phase 10: offline drafts verified (this commit). Dexie stores inspection/work drafts partitioned by user/organisation; saves await persistence; sync preserves base versions and operation keys, rechecks session/assignment and retains conflicts. Public-shell-only service worker and offline recovery were verified in a production Chromium journey.
 
-**Next:** finish Phase 11 staff/settings/customer profile, version-management screens and QR scanning. Reports, CSV export and audit explorer are implemented and verified (this commit). Remaining: keyboard/security review, performance measurements, backup/restore drill, API/hosting/portfolio handover documentation. Do not describe the entire product as complete.
+**Next:** authenticated QR scanning, asset history and safe customer receipt view; then keyboard/security review, performance measurements, backup/restore drill and API/hosting/portfolio handover documentation. Phase 11 reports/audit/staff/settings/customer profiles/version-management and limited platform operations are implemented and verified. Do not describe the entire product as complete.
 
 ## Commands and paths
 - `npm ci`
@@ -49,7 +49,7 @@ Remote: https://github.com/ritik-raj-mehta/casetrack.git (user supplied). Privac
 
 Completed tracking commits: 59ed37a workspace; 4667227 architecture; cab5fb7 foundation; 719ab9d identity; c2e9d9e assets/intake; 3fdd17b inspections/evidence; cdbb7f1 estimates; 371026d stock; e8da42e execution; **5727585 notifications**. All reported successful pushes have tool evidence. Latest completed/pushed commit: 5727585.
 
-Current commit: scoped operational reports, formula-safe CSV and audit explorer. Previous completed/pushed commit dc04061 (offline drafts). Five focused report/access tests passed, production build passed and the full browser journey including report/auditor screens passed. No unrelated user work exists in the inspected tree.
+Current commit: customer/organisation administration. Migration 202701020009_administration applied dev/test. Ten focused admin/outbox/identity tests, strict typecheck, production build and extended browser journey passed. Staff/settings and customer registration UI inspected. Previous completed/pushed commit c7e985a (reports/audit). No unrelated user work exists in the inspected tree.
 
 ## Limits and documentation
 No configured recovery/invitation email or hosted private storage. In-progress scope revisions are blocked; pre-execution revisions need fresh approval. Annotation saves remain online. Production offline refresh, reports/admin and final hardening remain unfinished. No live URLs, deployment/account-plan checks or production availability claims.
