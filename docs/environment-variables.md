@@ -14,5 +14,6 @@ Keep `.env` ignored at repository root. `npm run db:local` creates local random 
 | UPLOADS_ENABLED | false for hosted demo without verified durable private storage |
 | TRUST_PROXY_HOPS | 0 local, at most 1 only after inspecting host topology |
 | API_INTERNAL_URL | Next server-only rewrite destination; no browser credentials in URL |
+| NEXT_BUILD_DIR | Optional server-only build output directory; browser tests use .next-e2e |
 
 Provider account/plan checks are deferred to separately authorised hosting. No remote database is used for local tests.

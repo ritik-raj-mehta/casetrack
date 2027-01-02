@@ -2,8 +2,10 @@ import type { NextConfig } from 'next';
 const api = process.env.API_INTERNAL_URL ?? 'http://127.0.0.1:4000';
 if (!/^https?:\/\//.test(api)) throw new Error('API_INTERNAL_URL must be an absolute http(s) URL');
 const config: NextConfig = {
+  distDir: process.env.NEXT_BUILD_DIR ?? '.next',
   transpilePackages: ['@casetrack/contracts'],
   poweredByHeader: false,
+  experimental: {cpus:1},
   async rewrites() { return [{ source: '/api/:path*', destination: `${api}/api/:path*` }]; },
   async headers() { return [{ source: '/:path*', headers: [
     {key:'X-Content-Type-Options',value:'nosniff'},

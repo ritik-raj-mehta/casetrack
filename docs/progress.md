@@ -67,3 +67,16 @@
 - Customer/tenant-recipient scoped notification read/list; manager job diagnostics. Native process timer only, no exact-time delivery or email promise.
 - 23 tests pass including rollback consistency, delivery replay/lease recovery and bounded failure under controlled time. Mobile notification UI passes no-overflow; fixed duplicated page content in breadcrumb and refactored shell routing for reviewability.
 - Previous e8da42e pushed. Offline drafts next.
+
+## Task 10 — drafts (implementation, verification blocked)
+- Implemented partitioned Dexie drafts, durable-save status, original-version preservation, exact retry keys, reconnect/server checks, offline note recovery, discard/navigation/logout safety, public-shell-only service worker.
+- Unit run: 9 passed, 16 PG-dependent tests skipped. Includes reopen/partition persistence and Testing Library check that local-save acknowledgement waits for IndexedDB completion. Strict typecheck subsequently passed after adding JSX/DOM iterable typing for component tests.
+- Full rerun did NOT pass: worker native OOM plus identity assertion failures in the same low-memory run. Earlier full 23-test baseline remains the last successful full run. Production offline refresh not yet verified.
+- Next development server also hit native allocation failure. Host ~440 MB free RAM of 8 GB. Asked user to free memory; did not close user applications. Configured webpack/two workers for subsequent verification. No code committed as a completed offline feature yet.
+
+## Task 10 — verified and completed (2027-01-02)
+- Resumed after app update; checked interrupted state before retries. Focused identity passed, then all 25 tests passed. Additional conflict-preservation regression and persistence/save UI suites passed 3 focused tests; strict typecheck passed.
+- Production frontend build and full Playwright journey passed through collection, including offline save, refresh, local recovery, reconnect and sync. All five responsive widths passed; screenshots reviewed.
+- Browser verification found/fixed offline paused identity-query startup, stale-version feedback, and mobile grid overflow. Test locators use semantic roles for selects/restored textareas, and wait for prior mutation refreshes.
+- Memory pressure was addressed within the project: webpack/one worker, 32 MB PostgreSQL shared buffers/30 connections and a single-process browser harness. No user apps/global settings changed. Standard Playwright runner remains available for larger hosts.
+- New browser data/credentials/builds/screenshots remain ignored. Next-generated environment declaration is ignored instead of committing build-specific generated paths. This task is ready for its reviewed tracking commit; reports/admin next.

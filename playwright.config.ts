@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'./tests/e2e',workers:1,fullyParallel:false,timeout:180000,expect:{timeout:15000},reporter:'list',use:{baseURL:'http://localhost:3100',viewport:{width:390,height:844},actionTimeout:15000,trace:'retain-on-failure',screenshot:'only-on-failure'},webServer:{command:'node scripts/e2e-servers.mjs',url:'http://127.0.0.1:3100/api/health',reuseExistingServer:false,timeout:120000},outputDir:'test-results'});
