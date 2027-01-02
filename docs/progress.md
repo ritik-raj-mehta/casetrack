@@ -80,3 +80,9 @@
 - Browser verification found/fixed offline paused identity-query startup, stale-version feedback, and mobile grid overflow. Test locators use semantic roles for selects/restored textareas, and wait for prior mutation refreshes.
 - Memory pressure was addressed within the project: webpack/one worker, 32 MB PostgreSQL shared buffers/30 connections and a single-process browser harness. No user apps/global settings changed. Standard Playwright runner remains available for larger hosts.
 - New browser data/credentials/builds/screenshots remain ignored. Next-generated environment declaration is ignored instead of committing build-specific generated paths. This task is ready for its reviewed tracking commit; reports/admin next.
+
+## Task 11a — reports, exports and audit (2027-01-02)
+- Implemented bounded tenant-scoped operational reports, business-timezone date boundaries, state/workload/overdue/repeat/consumption/decision measures and defined phase/turnaround timing.
+- CSV uses the same authorised filters and neutralises formula prefixes. Auditor explorer is tenant-scoped, paginated and excludes credential/private-evidence content.
+- Five focused tests passed (timezone boundaries/defaults, timing, formula protection, export/role/tenant restrictions). Production build and full Playwright journey including manager reports and auditor history passed; screenshots reviewed.
+- Previous dc04061 committed/pushed offline drafts. Staff/settings/profile/version UI and QR scanning remain next.

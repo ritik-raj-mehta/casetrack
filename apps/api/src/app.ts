@@ -12,6 +12,7 @@ import {estimates} from './modules/estimates/routes.js';
 import {inventory} from './modules/inventory/routes.js';
 import {repairs} from './modules/repairs/routes.js';
 import {notifications} from './modules/notifications/routes.js';
+import {reports} from './modules/reports/routes.js';
 export function createApp() {
   const app=express(); app.disable('x-powered-by');
   app.use(helmet()); app.use(express.json({limit:'128kb'}));
@@ -26,6 +27,7 @@ export function createApp() {
   app.use('/api',inventory);
   app.use('/api',repairs);
   app.use('/api',notifications);
+  app.use('/api',reports);
   app.use((_req,_res,next)=>next(new HttpError(404,'Route not found')));
   app.use(errorHandler);
   return app;

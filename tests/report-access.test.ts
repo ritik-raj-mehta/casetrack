@@ -1,0 +1,19 @@
+import {beforeAll,afterAll,describe,it,expect} from 'vitest';
+import request from 'supertest';
+import argon2 from 'argon2';
+import {randomUUID} from 'node:crypto';
+import {db} from '../apps/api/src/lib/db';
+import {createApp} from '../apps/api/src/app';
+import {sessionPool,type Context} from '../apps/api/src/modules/identity/session';
+import {event} from '../apps/api/src/modules/cases/service';
+const suite=process.env.RUN_DB_TESTS==='true'?describe:describe.skip;
+suite('scoped operational reports and audit',()=>{
+ const app=createApp();const slug=`reports-${randomUUID().slice(0,8)}`;const password='Synthetic-report-passphrase-83';let orgId:string;const users:Record<string,{id:string;email:string}>={};
+ beforeAll(async()=>{orgId=(await db.organisation.create({data:{slug,name:'Report test',timezone:'Asia/Kolkata'}})).id;const hash=await argon2.hash(password);for(const role of ['owner','customer','technician','auditor'] as const){const u=await db.user.create({data:{email:`${role}-${slug}@test.invalid`,name:role,passwordHash:hash}});users[role]=u;await db.membership.create({data:{orgId,userId:u.id,role}});}const asset=await db.asset.create({data:{orgId,customerId:users.customer.id,brand:'Test',model:'Report device',serial:randomUUID(),category:'Device',purchasedAt:new Date('2026-01-01')}});const c=await db.repairCase.create({data:{orgId,customerId:users.customer.id,assetId:asset.id,reference:`=SUM(1)-${slug}`,problem:'  =HYPERLINK("unsafe")',consent:true,createdAt:new Date('2026-12-31T20:00:00Z'),targetAt:new Date('2027-01-01T00:00:00Z')}});const ctx={orgId,userId:users.customer.id,role:'customer',name:'customer',email:users.customer.email,authenticatedAt:Date.now()} as Context;await db.$transaction(tx=>event(tx,ctx,c.id,'report.fixture','Synthetic report fixture'));
+  const other=await db.organisation.create({data:{slug:`${slug}-other`,name:'Other report tenant'}});await db.auditEntry.create({data:{orgId:other.id,actorId:users.owner.id,action:'other.secret',targetId:other.id,metadata:{}}});
+ });
+ afterAll(async()=>{await db.$disconnect();await sessionPool.end();});
+ async function login(role:string){const agent=request.agent(app);const csrf=(await agent.get('/api/auth/session')).body.csrf;expect((await agent.post('/api/auth/login').set('Origin','http://localhost:3000').set('X-CSRF-Token',csrf).send({email:users[role].email,password,organisation:slug})).status).toBe(200);return agent;}
+ it('uses business-timezone boundaries and exports only the authorised cohort with formula protection',async()=>{const owner=await login('owner');const included=await owner.get('/api/reports?from=2027-01-01&to=2027-01-01');expect(included.status).toBe(200);expect(included.body.totalCases).toBe(1);expect((await owner.get('/api/reports?from=2026-12-31&to=2026-12-31')).body.totalCases).toBe(0);const exportResult=await owner.get('/api/reports/cases.csv?from=2027-01-01&to=2027-01-01');expect(exportResult.status).toBe(200);expect(exportResult.text).toContain('"\'=SUM(1)');expect(exportResult.text).toContain('"\'  =HYPERLINK');expect(exportResult.headers['cache-control']).toBe('no-store');});
+ it('denies customer/technician reports and constrains auditors to their tenant audit projection',async()=>{for(const role of ['customer','technician']){const agent=await login(role);expect((await agent.get('/api/reports?from=2027-01-01&to=2027-01-01')).status).toBe(403);expect((await agent.get('/api/reports/cases.csv?from=2027-01-01&to=2027-01-01')).status).toBe(403);}const auditor=await login('auditor');const audit=await auditor.get('/api/audit');expect(audit.status).toBe(200);expect(audit.body.items.some((a:{action:string})=>a.action==='report.fixture')).toBe(true);expect(audit.body.items.some((a:{action:string})=>a.action==='other.secret')).toBe(false);expect(JSON.stringify(audit.body)).not.toContain('passwordHash');expect((await auditor.get('/api/reports?from=2027-01-01&to=2027-01-01')).status).toBe(403);});
+});

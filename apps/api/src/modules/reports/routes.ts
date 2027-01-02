@@ -1,0 +1,11 @@
+import {Router} from 'express';
+import {z} from 'zod';
+import {db} from '../../lib/db.js';
+import {authenticate,allow,context} from '../identity/session.js';
+import {managers} from '../cases/service.js';
+import {reportRange,reportCases,operationalReport} from './service.js';
+import {csv} from './metrics.js';
+export const reports=Router();reports.use(authenticate);
+reports.get('/reports',allow(...managers),async(req,res)=>res.json(await operationalReport(context(req),reportRange.parse(req.query))));
+reports.get('/reports/cases.csv',allow(...managers),async(req,res)=>{const range=reportRange.parse(req.query);const {cases}=await reportCases(context(req),range);res.type('text/csv').set('Content-Disposition','attachment; filename="casetrack-cases.csv"').send(csv([['Reference','State','Brand','Model','Serial','Problem','Opened UTC','Target UTC'],...cases.map(c=>[c.reference,c.state,c.asset.brand,c.asset.model,c.asset.serial,c.problem,c.createdAt.toISOString(),c.targetAt?.toISOString()??''])]));});
+reports.get('/audit',allow(...managers,'auditor'),async(req,res)=>{const input=z.object({limit:z.coerce.number().int().min(1).max(100).default(50),offset:z.coerce.number().int().min(0).max(100000).default(0),action:z.string().max(100).optional()}).strict().parse(req.query);const where={orgId:context(req).orgId,...(input.action?{action:input.action}:{})};const [items,total]=await db.$transaction([db.auditEntry.findMany({where,skip:input.offset,take:input.limit,orderBy:[{createdAt:'desc'},{id:'desc'}],select:{id:true,actorId:true,action:true,targetId:true,metadata:true,createdAt:true}}),db.auditEntry.count({where})]);res.json({items,total,limit:input.limit,offset:input.offset});});

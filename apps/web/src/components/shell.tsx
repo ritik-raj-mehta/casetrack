@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {useQueryClient} from '@tanstack/react-query';
-import {LayoutList,Package,LogOut,ChevronRight,LifeBuoy,ShieldCheck,Boxes,Wrench,ClipboardCheck,Users,Bell} from 'lucide-react';
+import {LayoutList,Package,LogOut,ChevronRight,LifeBuoy,ShieldCheck,Boxes,Wrench,ClipboardCheck,Users,Bell,BarChart3,ScrollText} from 'lucide-react';
 import type {Me} from '../features/identity/workspace';
 import {api} from '../lib/api';
 import {Cases,Products,NewRepair,CaseDetail} from '../features/cases/records';
@@ -11,6 +11,7 @@ import {Inventory,CaseStock} from '../features/inventory/inventory';
 import {RepairPanel} from '../features/cases/repairs';
 import {Notifications} from '../features/notifications/notifications';
 import {AssignmentBoard} from '../features/cases/assignment-board';
+import {Reports,Audit} from '../features/reports/reports';
 import {listDrafts,clearDrafts,guardDraftNavigation,hasUnsavedDraft} from '../lib/drafts';
 export function Shell({me}:{me:Me}){
  const manager=['owner','service_manager'].includes(me.user.role);
@@ -19,17 +20,22 @@ export function Shell({me}:{me:Me}){
   {id:'cases',label:'Repair cases',icon:LayoutList},
   {id:'assets',label:'Assets',icon:Package},
   {id:'notifications',label:'Notifications',icon:Bell},
+  ...(manager?[{id:'reports',label:'Reports',icon:BarChart3}]:[]),
+  ...(['owner','service_manager','auditor'].includes(me.user.role)?[{id:'audit',label:'Audit',icon:ScrollText}]:[]),
   ...(manager?[{id:'assignments',label:'Assignments',icon:Users}]:[]),
   ...(technical?[{id:'workbench',label:'Workbench',icon:Wrench},{id:'quality',label:'Quality control',icon:ClipboardCheck}]:[]),
   ...(['owner','service_manager','inventory_manager','technician'].includes(me.user.role)?[{id:'inventory',label:'Inventory',icon:Boxes}]:[])
  ];
- const [view,setView]=useState('cases');const client=useQueryClient();
- useEffect(()=>{const change=()=>setView(location.hash.slice(1)||'cases');change();addEventListener('hashchange',change);return()=>removeEventListener('hashchange',change);},[]);
+ const defaultView=me.user.role==='auditor'?'audit':'cases';
+ const [view,setView]=useState(defaultView);const client=useQueryClient();
+ useEffect(()=>{const change=()=>setView(location.hash.slice(1)||defaultView);change();addEventListener('hashchange',change);return()=>removeEventListener('hashchange',change);},[defaultView]);
  const go=(value:string)=>{if(!guardDraftNavigation())return;location.hash=value;setView(value);window.scrollTo(0,0);};
  async function logout(){const pending=await listDrafts(me.organisation.id,me.user.id);if((pending.length||hasUnsavedDraft)&&!confirm('Signing out will discard unsynchronised local drafts and unsaved form edits. Continue?'))return;await clearDrafts(me.organisation.id,me.user.id);sessionStorage.removeItem('ct.draft-user');await api('/auth/logout',{});client.clear();location.reload();}
  const open=(id:string)=>go(`case/${id}`);
  const title=view.startsWith('case/')?'Case details':view==='new'?'New repair':navigation.find(n=>n.id===view)?.label??'Repair cases';
  function content(){
+  if(view==='reports')return <Reports timezone={me.organisation.timezone}/>;
+  if(view==='audit')return <Audit/>;
   if(view==='notifications')return <Notifications open={open}/>;
   if(view==='new')return <NewRepair done={open}/>;
   if(view==='assets')return <Products me={me}/>;
